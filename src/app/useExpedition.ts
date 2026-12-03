@@ -12,6 +12,12 @@ import { nextTick, tideHeight } from '../features/tide';
 import { cutSilt, fillChannel, probeAt } from '../features/survey';
 import { dropItem, equipTool, stashAtCamp, startingTools, takeItem, washAway } from '../features/gear';
 import { nextUnlock, persist, recordFind, restore, startingRelics, wallFixes, wipe } from '../features/archive';
+import {
+  decideLintel,
+  retractSounding,
+  setOutletNarrowed,
+  takeSounding,
+} from '../features/sounding/model/sounding';
 import { clone } from '../shared/geometry';
 import { pushLog } from '../shared/document';
 import type { Expedition } from '../shared/types';
@@ -33,6 +39,10 @@ function fresh(): Expedition {
     weightLimit: 6,
     finds: [],
     log: ['盐门修道院，退潮窗口刚打开。唱诗班在西厢。'],
+    soundings: [],
+    lintelDecision: null,
+    outletStates: { east: { narrowed: false }, west: { narrowed: false } },
+    activeSounding: null,
   };
 }
 
@@ -60,7 +70,7 @@ export function useExpedition() {
     if (command.type === 'move') {
       const stepped = stepTo(doc, { x: command.x, y: command.y }, height);
       if (!stepped) {
-        commit(pushLog(doc, '那边走不过去：没出露、在水里，或不是邻格。'));
+        commit(pushLog(doc, '那边走不过去：不是邻格、当前在水里，或是外海/砌体等不可通行格。'));
         return;
       }
       commit(revealAround(stepped, command.x, command.y));
@@ -117,6 +127,38 @@ export function useExpedition() {
     }
     if (command.type === 'drop') {
       commit(dropItem(doc, command.id), '放到脚下。');
+      return;
+    }
+    if (command.type === 'sounding') {
+      const result = takeSounding(doc, command.channel);
+      if (result.error) {
+        commit(pushLog(doc, result.error));
+        return;
+      }
+      commit(result.doc, result.message);
+      return;
+    }
+    if (command.type === 'sounding-retract') {
+      commit(retractSounding(doc), '测深杆已从水里拔起；已归档的测深记录保持不变。');
+      return;
+    }
+    if (command.type === 'outlet-narrow') {
+      const next = setOutletNarrowed(doc, command.channel, command.narrowed);
+      commit(
+        next,
+        command.narrowed
+          ? `${command.channel === 'east' ? '东口' : '西口'}已收窄，门楣一侧水面壅高 1 格；下次测深归档按新水位判定。`
+          : `${command.channel === 'east' ? '东口' : '西口'}已拓宽，壅水消失；下次测深归档按新水位判定。`,
+      );
+      return;
+    }
+    if (command.type === 'lintel-decide') {
+      const result = decideLintel(doc, command.choice, command.recordId);
+      if (result.error) {
+        commit(pushLog(doc, result.error));
+        return;
+      }
+      commit(result.doc, result.message);
       return;
     }
     const result = stashAtCamp(doc);

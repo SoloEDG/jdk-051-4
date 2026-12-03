@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Expedition, Point } from '../../../shared/types';
+import type { Expedition, OutletId, Point } from '../../../shared/types';
 import { paintCoast, sizeOf } from '../lib/paint';
 
 interface Props {
   doc: Expedition;
   height: number;
+  focusChannel?: OutletId;
   onPick: (point: Point) => void;
 }
 
-export function CoastMap({ doc, height, onPick }: Props) {
+export function CoastMap({ doc, height, focusChannel, onPick }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hover, setHover] = useState<Point | null>(null);
   const [spark, setSpark] = useState(0);
@@ -30,8 +31,8 @@ export function CoastMap({ doc, height, onPick }: Props) {
     node.style.width = `${width}px`;
     node.style.height = `${pixelHeight}px`;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    paintCoast(ctx, doc, height, hover, spark / 8);
-  }, [doc, height, hover, spark]);
+    paintCoast(ctx, doc, height, hover, spark / 8, focusChannel);
+  }, [doc, height, hover, spark, focusChannel]);
 
   function pointFrom(event: { clientX: number; clientY: number }): Point | null {
     const node = canvas.current;

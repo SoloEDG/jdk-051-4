@@ -144,3 +144,114 @@ button.ghost { background: transparent; color: var(--foam); border: 1px solid va
   .mast { flex-direction: column; align-items: start; }
   .tide-number { font-size: 64px; }
 }
+
+/* ===== 东口测深与门楣研判 ===== */
+.seg { display: flex; gap: 6px; margin: 4px 0 10px; }
+.seg button {
+  flex: 1;
+  background: #0b1f2a;
+  color: var(--foam);
+  border: 1px solid rgba(200, 228, 212, 0.3);
+  padding: 7px 8px;
+  font-size: 13px;
+}
+.seg button.seg-on {
+  background: var(--lamp);
+  color: var(--ink);
+  border-color: var(--lamp);
+  font-weight: 700;
+}
+.ctx-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.ctx-grid > div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border-bottom: 1px dashed rgba(200, 228, 212, 0.12);
+  padding-bottom: 4px;
+  font-size: 12.5px;
+}
+.ctx-grid dt {
+  flex: 0 0 76px;
+  color: var(--lamp);
+  font-weight: 600;
+}
+.ctx-grid dd { margin: 0; color: #c3d4cc; }
+.hint.warn { color: #f0a878; }
+.hint.ok { color: #9fd8bd; }
+.session-note {
+  font-size: 12.5px;
+  color: #e8c98f;
+  background: rgba(232, 160, 74, 0.08);
+  border-left: 3px solid var(--lamp);
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+.verdict {
+  margin-top: 10px;
+  border: 1px solid rgba(200, 228, 212, 0.2);
+  padding: 10px 12px;
+  background: rgba(11, 31, 42, 0.55);
+}
+.verdict-wet { border-color: rgba(217, 108, 63, 0.65); }
+.verdict-dry { border-color: rgba(127, 201, 168, 0.55); }
+.verdict-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.verdict-head h3 { margin: 0; font-size: 14px; color: var(--foam); }
+.verdict-math { font-size: 12.5px; color: #b7c9c0; margin: 6px 0 8px; line-height: 1.5; }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-wet { background: rgba(217, 108, 63, 0.22); color: #f0a878; border: 1px solid rgba(217, 108, 63, 0.7); }
+.badge-dry { background: rgba(127, 201, 168, 0.18); color: #9fd8bd; border: 1px solid rgba(127, 201, 168, 0.6); }
+.decision-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.decision-btn {
+  flex: 1;
+  min-width: 150px;
+  background: transparent;
+  color: var(--foam);
+  border: 1px solid rgba(200, 228, 212, 0.4);
+}
+.decision-btn.decision-yes {
+  background: var(--lamp);
+  color: var(--ink);
+  border-color: var(--lamp);
+  font-weight: 700;
+}
+.sounding-records { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sounding-record {
+  border: 1px solid rgba(200, 228, 212, 0.16);
+  border-left-width: 4px;
+  padding: 8px 10px;
+  background: rgba(11, 31, 42, 0.5);
+  font-size: 12.5px;
+}
+.sounding-record.is-wet { border-left-color: #d96c3f; }
+.sounding-record.is-dry { border-left-color: #7fc9a8; }
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.record-head b { color: var(--lamp); font-size: 13px; }
+.record-context, .record-math, .record-basis { margin: 5px 0 0; line-height: 1.55; color: #c3d4cc; }
+.record-basis { color: #9fb3ac; font-size: 12px; }
+.record-actions { display: flex; gap: 6px; margin-top: 8px; }
+button.tiny { padding: 4px 10px; font-size: 12px; }
+button.tiny.ghost { background: transparent; color: var(--foam); border: 1px solid var(--foam); }

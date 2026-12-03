@@ -1,18 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CoastMap } from '../features/coast';
 import { TideGauge, TidePanel } from '../features/tide';
 import { SurveyPanel } from '../features/survey';
 import { GearPanel } from '../features/gear';
 import { ArchivePanel } from '../features/archive';
+import { SoundingPanel } from '../features/sounding';
 import { useExpedition } from './useExpedition';
+import type { LintelChoice, OutletId } from '../shared/types';
 
 export function App() {
   const { doc, height, waitBlock, apply } = useExpedition();
+  const [soundingChannel, setSoundingChannel] = useState<OutletId>('east');
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (event.key === 'ArrowLeft') apply({ type: 'move', x: doc.player.x - 1, y: doc.player.y });
       if (event.key === 'ArrowRight') apply({ type: 'move', x: doc.player.x + 1, y: doc.player.y });
       if (event.key === 'ArrowUp') apply({ type: 'move', x: doc.player.x, y: doc.player.y - 1 });
@@ -25,6 +28,9 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [apply, doc.player.x, doc.player.y]);
+
+  const decideLintel = (choice: LintelChoice, recordId?: string) =>
+    apply({ type: 'lintel-decide', choice, recordId });
 
   return (
     <div className="shell">
@@ -40,6 +46,7 @@ export function App() {
           <CoastMap
             doc={doc}
             height={height}
+            focusChannel={soundingChannel}
             onPick={point => apply({ type: 'move', x: point.x, y: point.y })}
           />
           <ol className="log">
@@ -50,6 +57,15 @@ export function App() {
         </div>
         <aside className="dock">
           <TidePanel tick={doc.tick} onWait={() => apply({ type: 'wait' })} blocked={waitBlock} />
+          <SoundingPanel
+            doc={doc}
+            channel={soundingChannel}
+            onChannel={setSoundingChannel}
+            onSounding={() => apply({ type: 'sounding', channel: soundingChannel })}
+            onRetract={() => apply({ type: 'sounding-retract' })}
+            onNarrow={narrowed => apply({ type: 'outlet-narrow', channel: soundingChannel, narrowed })}
+            onDecideLintel={choice => decideLintel(choice)}
+          />
           <SurveyPanel
             doc={doc}
             height={height}
@@ -64,7 +80,7 @@ export function App() {
             onDrop={id => apply({ type: 'drop', id })}
             onStash={() => apply({ type: 'stash' })}
           />
-          <ArchivePanel doc={doc} onReset={() => apply({ type: 'reset' })} />
+          <ArchivePanel doc={doc} onReset={() => apply({ type: 'reset' })} onDecideLintel={decideLintel} />
         </aside>
       </main>
     </div>

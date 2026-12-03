@@ -6,6 +6,8 @@ export function startingTools(): Expedition['tools'] {
   return [
     { id: 'probe', name: '探针', role: 'probe', durability: 8, place: 'pack' },
     { id: 'pick', name: '短镐', role: 'pick', durability: 6, place: 'pack' },
+    { id: 'rod-bamboo', name: '竹测深杆', role: 'sounding', durability: 12, place: 'pack' },
+    { id: 'rod-iron', name: '铁测深杆', role: 'sounding', durability: 20, place: 'camp' },
     { id: 'crate', name: '板条箱', role: 'crate', durability: 12, place: 'camp' },
   ];
 }

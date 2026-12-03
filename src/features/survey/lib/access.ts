@@ -1,5 +1,5 @@
 import { adjacent, cellAt, same } from '../../../shared/geometry';
-import type { Expedition, Point } from '../../../shared/types';
+import type { Expedition, Point, ToolRole } from '../../../shared/types';
 import { isWet } from '../../coast';
 import { walkableKind } from '../../coast';
 
@@ -15,7 +15,7 @@ export function canWork(doc: Expedition, at: Point, height: number): boolean {
   return walkableKind(cell.trueKind) || cell.trueKind === 'silt';
 }
 
-export function holding(doc: Expedition, role: 'probe' | 'pick' | 'crate'): boolean {
+export function holding(doc: Expedition, role: ToolRole): boolean {
   const tool = doc.tools.find(item => item.id === doc.equipped);
   return Boolean(tool && tool.role === role && tool.durability > 0 && (tool.place === 'pack' || samePlace(tool.place, doc.player)));
 }
@@ -24,7 +24,7 @@ function samePlace(place: Point | 'pack' | 'camp', player: Point): boolean {
   return typeof place !== 'string' && place.x === player.x && place.y === player.y;
 }
 
-export function wear(doc: Expedition, role: 'probe' | 'pick'): Expedition {
+export function wear(doc: Expedition, role: ToolRole): Expedition {
   return {
     ...doc,
     tools: doc.tools.map(tool => {

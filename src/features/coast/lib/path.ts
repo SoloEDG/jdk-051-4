@@ -5,7 +5,9 @@ import { isWet } from './flood';
 
 export function canStand(doc: Expedition, point: Point, height: number): boolean {
   const cell = cellAt(doc, point.x, point.y);
-  if (!cell || !cell.revealed) return false;
+  if (!cell) return false;
+  // 雾格可以踏进去：移动成功后由 revealAround 揭开落点与邻格；
+  // 但外海、砌体等不可通行格与当前水格仍然阻挡。
   if (!walkableKind(cell.trueKind)) return false;
   return !isWet(doc, point.x, point.y, height);
 }

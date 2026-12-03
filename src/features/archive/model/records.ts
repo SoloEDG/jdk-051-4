@@ -1,5 +1,6 @@
 import type { Expedition, Relic } from '../../../shared/types';
 import { makeFind } from '../lib/clues';
+import { LINTEL_RELIC_ID, LINTEL_SPOT } from '../../coast/model/grid';
 
 export function startingRelics(): Relic[] {
   return [
@@ -18,7 +19,7 @@ export function startingRelics(): Relic[] {
       weight: 3,
       place: { x: 8, y: 3 },
       clue: '东坝是后来封上的。潮坪上还有一门楣。',
-      unlock: { x: 5, y: 6 },
+      unlock: { ...LINTEL_SPOT },
       correct: [],
     },
     {
@@ -31,10 +32,10 @@ export function startingRelics(): Relic[] {
       correct: [],
     },
     {
-      id: 'lintel',
+      id: LINTEL_RELIC_ID,
       name: '石门楣',
       weight: 4,
-      place: { x: 5, y: 6 },
+      place: { ...LINTEL_SPOT },
       clue: '门楣只在低潮干出。它不属于后来的淤塞。',
       unlock: null,
       correct: [],

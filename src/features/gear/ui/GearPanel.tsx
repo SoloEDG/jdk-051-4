@@ -27,7 +27,13 @@ export function GearPanel({ doc, onEquip, onTake, onDrop, onStash }: Props) {
           <li key={item.id} className={doc.equipped === item.id ? 'on' : ''}>
             <span>
               {item.name}
-              {'durability' in item ? ` · 刃口 ${item.durability}` : ` · ${item.weight} 担`}
+              {'durability' in item
+                ? item.role === 'sounding'
+                  ? ` · 测深刻度 ${item.durability}`
+                  : item.role === 'crate'
+                    ? ` · 结实 ${item.durability}`
+                    : ` · 刃口 ${item.durability}`
+                : ` · ${item.weight} 担`}
             </span>
             <button type="button" onClick={() => onEquip(item.id)}>装备</button>
             <button type="button" onClick={() => onDrop(item.id)}>放下</button>

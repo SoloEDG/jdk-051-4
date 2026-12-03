@@ -1,4 +1,4 @@
-import type { Cell, Expedition, Kind } from '../../../shared/types';
+import type { Cell, Expedition, Kind, Point } from '../../../shared/types';
 
 const LAYOUT = [
   '^^CC^^^^^^^^',
@@ -60,12 +60,37 @@ export function createGrid(): { width: number; height: number; cells: Cell[] } {
   return { width, height, cells };
 }
 
-export function lintelSpot(): { x: number; y: number } {
+export function glyphSpots(glyph: string): Point[] {
+  const spots: Point[] = [];
   for (let y = 0; y < LAYOUT.length; y += 1) {
-    const x = LAYOUT[y].indexOf('L');
-    if (x >= 0) return { x, y };
+    for (let x = 0; x < LAYOUT[y].length; x += 1) {
+      if (LAYOUT[y][x] === glyph) spots.push({ x, y });
+    }
   }
-  return { x: 5, y: 6 };
+  return spots;
+}
+
+/**
+ * 门楣在全档案、地图、研判与处置中的唯一坐标来源。
+ * 地图上的 'L' 标记、石门楣遗物、青铜线索解锁点都从这里取，
+ * 不允许任何模块另写一份坐标。
+ */
+export const LINTEL_RELIC_ID = 'lintel';
+const LINTEL_FALLBACK: Point = { x: 5, y: 6 };
+export const LINTEL_SPOT: Point = glyphSpots('L')[0] ?? LINTEL_FALLBACK;
+
+export function lintelSpot(): Point {
+  return { ...LINTEL_SPOT };
+}
+
+/** 两道淤塞坝（地图上的 's'）：(2,3) 西坝、(9,3) 东坝 */
+export function siltSpots(): Point[] {
+  return glyphSpots('s');
+}
+
+/** 两条旧水道（地图上的 '='）：(2,4) 西口、(10,4) 东口 */
+export function channelSpots(): Point[] {
+  return glyphSpots('=');
 }
 
 export function walkableKind(kind: Kind): boolean {
